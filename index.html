@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11152b">
+<link rel="manifest" href="manifest.json">
+<title>Baffour's Assistant</title>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0c1022;
+ color:white;
+}
+header{
+ padding:18px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ background:#141a35;
+ position:sticky;
+ top:0;
+ z-index:5;
+ border-bottom:1px solid #292f50;
+}
+.logo{
+ width:42px;height:42px;
+ border-radius:12px;
+ background:linear-gradient(135deg,#087dff,#8b16ff);
+ display:flex;align-items:center;justify-content:center;
+ font-size:30px;font-weight:900;
+}
+header h2{margin:0;font-size:19px}
+header small{color:#aab1d0}
+main{padding:17px;max-width:800px;margin:auto}
+h1{font-size:27px;margin-bottom:7px}
+.subtitle{color:#aab1d0;margin-bottom:22px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.card{
+ background:#171e3b;
+ border:1px solid #30385e;
+ padding:18px;
+ border-radius:17px;
+ cursor:pointer;
+ min-height:110px;
+}
+.card:active{transform:scale(.98)}
+.card .emoji{font-size:27px}
+.card h3{margin:10px 0 5px}
+.card p{margin:0;color:#aab1d0;font-size:13px}
+.workspace{display:none}
+.workspace.active{display:block}
+.topline{
+ display:flex;align-items:center;gap:12px;
+ margin-bottom:17px;
+}
+.back{
+ border:0;background:#252d50;color:white;
+ padding:11px 15px;border-radius:10px;
+}
+.panel{
+ background:#171e3b;
+ border:1px solid #30385e;
+ padding:15px;border-radius:16px;
+ margin-bottom:14px;
+}
+input,textarea,select{
+ width:100%;
+ background:#0e142b;
+ border:1px solid #384365;
+ color:white;
+ border-radius:11px;
+ padding:14px;
+ font-size:15px;
+ outline:none;
+}
+textarea{resize:vertical;min-height:100px}
+button{
+ border:0;
+ background:linear-gradient(110deg,#087dff,#8b16ff);
+ color:white;
+ border-radius:11px;
+ padding:13px 16px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.secondary{background:#293354}
+.messages{display:flex;flex-direction:column;gap:12px;margin-bottom:15px}
+.message{
+ padding:13px 15px;
+ border-radius:15px;
+ max-width:95%;
+ line-height:1.55;
+ overflow-wrap:anywhere;
+}
+.user{background:#283d78;align-self:flex-end}
+.ai{background:#1b2545;align-self:flex-start}
+.message p:first-child{margin-top:0}
+.message p:last-child{margin-bottom:0}
+.message pre{
+ background:#090e20;padding:12px;
+ border-radius:9px;overflow-x:auto;
+}
+.message code{background:#0c1329;padding:2px 5px;border-radius:5px}
+.message pre code{background:transparent}
+.message img{max-width:100%}
+.status{color:#aab1d0;font-size:13px;margin:8px 0}
+.notes-list{display:flex;flex-direction:column;gap:10px}
+.note{
+ background:#202949;padding:13px;border-radius:12px;
+ display:flex;justify-content:space-between;gap:10px;
+}
+.note button{background:#a52b54;padding:8px 10px}
+.hidden{display:none!important}
+.preview{
+ width:100%;border-radius:12px;margin-top:12px;
+}
+footer{text-align:center;color:#7e88ad;padding:25px;font-size:12px}
+@media(max-width:400px){
+ main{padding:13px}
+ .card{padding:13px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">B</div>
+ <div>
+  <h2>Baffour's Assistant</h2>
+  <small>Your smart study companion</small>
+ </div>
+</header>
+
+<main>
+
+<section id="home">
+ <h1>What are we learning today?</h1>
+ <p class="subtitle">Choose a tool to get started.</p>
+
+ <div class="grid">
+  <div class="card" onclick="openTool('chat')">
+   <div class="emoji">💬</div>
+   <h3>AI Chat</h3>
+   <p>Ask anything and get explanations.</p>
+  </div>
+
+  <div class="card" onclick="openTool('math')">
+   <div class="emoji">➗</div>
+   <h3>Math Solver</h3>
+   <p>Get step-by-step maths help.</p>
+  </div>
+
+  <div class="card" onclick="openTool('tutor')">
+   <div class="emoji">🎓</div>
+   <h3>AI Tutor</h3>
+   <p>Learn difficult topics more easily.</p>
+  </div>
+
+  <div class="card" onclick="openTool('quiz')">
+   <div class="emoji">📝</div>
+   <h3>Quiz Generator</h3>
+   <p>Create practice questions.</p>
+  </div>
+
+  <div class="card" onclick="openTool('notes')">
+   <div class="emoji">📚</div>
+   <h3>Notes Maker</h3>
+   <p>Create and save your notes.</p>
+  </div>
+ </div>
+</section>
+
+<section id="chat" class="workspace">
+ <div class="topline">
+  <button class="back" onclick="goHome()">← Back</button>
+  <h2>AI Chat</h2>
+ </div>
+
+ <div class="panel">
+  <div id="messages" class="messages">
+   <div class="message ai">Hello! I'm Baffour's Assistant. What would you like help with?</div>
+  </div>
+  <div id="chatStatus" class="status"></div>
+
+  <textarea id="question" placeholder="Type your question here..."></textarea>
+
+  <div class="actions">
+   <button onclick="sendMessage()">Send</button>
+   <button class="secondary" onclick="document.getElementById('gallery').click()">🖼️ Gallery</button>
+   <button class="secondary" onclick="openCamera()">📷 Camera</button>
+  </div>
+
+  <input id="gallery" type="file" accept="image/*" class="hidden" onchange="handleImage(this.files[0])">
+  <div id="imagePreview"></div>
+ </div>
+</section>
+
+<section id="math" class="workspace">
+ <div class="topline">
+  <button class="back" onclick="goHome()">← Back</button>
+  <h2>Math Solver</h2>
+ </div>
+ <div class="panel">
+  <textarea id="mathQuestion" placeholder="Enter your maths problem..."></textarea>
+  <button onclick="runTool('math')">Solve Problem</button>
+  <div id="mathResult" class="message ai hidden"></div>
+ </div>
+</section>
+
+<section id="tutor" class="workspace">
+ <div class="topline">
+  <button class="back" onclick="goHome()">← Back</button>
+  <h2>AI Tutor</h2>
+ </div>
+ <div class="panel">
+  <input id="tutorTopic" placeholder="What topic do you want to learn?">
+  <br><br>
+  <textarea id="tutorLevel" placeholder="Your class or learning level (optional)"></textarea>
+  <button onclick="runTool('tutor')">Teach Me</button>
+  <div id="tutorResult" class="message ai hidden"></div>
+ </div>
+</section>
+
+<section id="quiz" class="workspace">
+ <div class="topline">
+  <button class="back" onclick="goHome()">← Back</button>
+  <h2>Quiz Generator</h2>
+ </div>
+ <div class="panel">
+  <input id="quizTopic" placeholder="Enter a quiz topic">
+  <br><br>
+  <select id="quizCount">
+   <option value="5">5 questions</option>
+   <option value="10">10 questions</option>
+   <option value="15">15 questions</option>
+   <option value="20">20 questions</option>
+  </select>
+  <br><br>
+  <button onclick="runTool('quiz')">Generate Quiz</button>
+  <div id="quizResult" class="message ai hidden"></div>
+ </div>
+</section>
+
+<section id="notes" class="workspace">
+ <div class="topline">
+  <button class="back" onclick="goHome()">← Back</button>
+  <h2>Notes Maker</h2>
+ </div>
+ <div class="panel">
+  <input id="noteTitle" placeholder="Note title">
+  <br><br>
+  <textarea id="noteContent" placeholder="Write your notes here..."></textarea>
+  <br><br>
+  <button onclick="saveNote()">Save Note</button>
+ </div>
+ <h3>Your Saved Notes</h3>
+ <div id="notesList" class="notes-list"></div>
+</section>
+
+<section id="cameraSection" class="workspace">
+ <div class="topline">
+  <button class="back" onclick="closeCamera()">← Back</button>
+  <h2>Camera</h2>
+ </div>
+ <div class="panel">
+  <video id="cameraVideo" class="preview" autoplay playsinline></video>
+  <div class="actions">
+   <button onclick="takePicture()">Take Picture</button>
+   <button class="secondary" onclick="closeCamera()">Close Camera</button>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>Baffour's Assistant · Study smarter</footer>
+
+<script>
+const WORKER_URL =
+"https://baffour-assistant-api.jaydenowusuansah28.workers.dev";
+
+let conversation = [];
+let pendingImage = null;
+let cameraStream = null;
+let busy = false;
+
+function openTool(id){
+ document.getElementById("home").style.display="none";
+ document.querySelectorAll(".workspace").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(id==="notes") renderNotes();
+}
+
+function goHome(){
+ stopCamera();
+ document.querySelectorAll(".workspace").forEach(s=>s.classList.remove("active"));
+ document.getElementById("home").style.display="block";
+}
+
+function addMessage(text,type){
+ const box=document.getElementById("messages");
+ const div=document.createElement("div");
+ div.className="message "+type;
+ if(type==="ai"){
+  div.innerHTML=renderMarkdown(text);
+ }else{
+  div.textContent=text;
+ }
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+ return div;
+}
+
+function renderMarkdown(text){
+ if(window.marked){
+  return marked.parse(text);
+ }
+ const div=document.createElement("div");
+ div.textContent=text;
+ return div.innerHTML.replace(/\n/g,"<br>");
+}
+
+function setStatus(text){
+ document.getElementById("chatStatus").textContent=text;
+}
+
+async function askAI(prompt,image=null){
+ const messages=[
+  ...conversation,
+  {role:"user",parts:[{text:prompt}]}
+ ];
+
+ const payload={messages};
+
+ if(image) payload.image=image;
+
+ const response=await fetch(WORKER_URL,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(payload)
+ });
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error || "The AI service returned an error.");
+ }
+
+ if(!data.reply){
+  throw new Error("The AI returned an empty response.");
+ }
+
+ return data.reply;
+}
+
+async function sendMessage(){
+ if(busy)return;
+
+ const input=document.getElementById("question");
+ const question=input.value.trim();
+
+ if(!question && !pendingImage)return;
+
+ busy=true;
+ input.value="";
+ addMessage(question || "Please analyse this image.", "user");
+
+ if(pendingImage){
+  addMessage("📷 Image attached", "user");
+ }
+
+ setStatus("Thinking...");
+ try{
+  let prompt=question || "Please analyse this image and explain what it shows.";
+  const reply=await askAI(prompt,pendingImage);
+
+  conversation.push({role:"user",parts:[{text:prompt}]});
+  conversation.push({role:"model",parts:[{text:reply}]});
+  conversation=conversation.slice(-28);
+
+  addMessage(reply,"ai");
+  pendingImage=null;
+  document.getElementById("imagePreview").innerHTML="";
+ }catch(error){
+  addMessage("Sorry, something went wrong: "+error.message,"ai");
+ }finally{
+  busy=false;
+  setStatus("");
+ }
+}
+
+async function runTool(type){
+ let prompt="";
+ let resultId=type+"Result";
+ let result=document.getElementById(resultId);
+
+ if(type==="math"){
+  const q=document.getElementById("mathQuestion").value.trim();
+  if(!q)return alert("Enter a maths problem first.");
+  prompt="Act as a patient maths teacher. Solve this problem step by step. Explain each step clearly. Problem: "+q;
+ }
+
+ if(type==="tutor"){
+  const topic=document.getElementById("tutorTopic").value.trim();
+  const level=document.getElementById("tutorLevel").value.trim();
+  if(!topic)return alert("Enter a topic first.");
+  prompt="Act as a friendly teacher. Teach me "+topic+". My learning level is "+(level||"not specified")+". Explain simply, give examples, and end with a short recap.";
+ }
+
+ if(type==="quiz"){
+  const topic=document.getElementById("quizTopic").value.trim();
+  const count=document.getElementById("quizCount").value;
+  if(!topic)return alert("Enter a topic first.");
+  prompt="Create a quiz about "+topic+". Make exactly "+count+" questions. Use numbered questions and multiple-choice answers. Put the answer key at the end.";
+ }
+
+ result.classList.remove("hidden");
+ result.textContent="Generating...";
+ try{
+  const reply=await askAI(prompt);
+  result.innerHTML=renderMarkdown(reply);
+ }catch(error){
+  result.textContent="Error: "+error.message;
+ }
+}
+
+function handleImage(file){
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+  alert("Please select an image.");
+  return;
+ }
+ if(file.size>8*1024*1024){
+  alert("Please choose an image smaller than 8 MB.");
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const dataUrl=reader.result;
+  const base64=dataUrl.split(",")[1];
+
+  pendingImage={
+   mimeType:file.type,
+   data:base64
+  };
+
+  document.getElementById("imagePreview").innerHTML=
+   '<img class="preview" src="'+dataUrl+'" alt="Selected image">';
+ };
+ reader.readAsDataURL(file);
+}
+
+async function openCamera(){
+ openTool("cameraSection");
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"}},
+   audio:false
+  });
+  document.getElementById("cameraVideo").srcObject=cameraStream;
+ }catch(error){
+  alert("Camera could not open. Check camera permission and use a secure HTTPS preview.");
+  goHome();
+ }
+}
+
+function stopCamera(){
+ if(cameraStream){
+  cameraStream.getTracks().forEach(track=>track.stop());
+  cameraStream=null;
+ }
+ document.getElementById("cameraVideo").srcObject=null;
+}
+
+function closeCamera(){
+ stopCamera();
+ openTool("chat");
+}
+
+function takePicture(){
+ const video=document.getElementById("cameraVideo");
+ if(!video.videoWidth)return alert("Camera is not ready yet.");
+
+ const canvas=document.createElement("canvas");
+ canvas.width=video.videoWidth;
+ canvas.height=video.videoHeight;
+ canvas.getContext("2d").drawImage(video,0,0);
+
+ canvas.toBlob(blob=>{
+  if(!blob)return;
+  const file=new File([blob],"homework.jpg",{type:"image/jpeg"});
+  handleImage(file);
+  closeCamera();
+ },"image/jpeg",0.85);
+}
+
+function saveNote(){
+ const title=document.getElementById("noteTitle").value.trim();
+ const content=document.getElementById("noteContent").value.trim();
+
+ if(!title || !content)return alert("Add a title and note.");
+
+ const notes=JSON.parse(localStorage.getItem("baffourNotes")||"[]");
+ notes.unshift({
+  id:Date.now(),
+  title,
+  content
+ });
+
+ localStorage.setItem("baffourNotes",JSON.stringify(notes));
+ document.getElementById("noteTitle").value="";
+ document.getElementById("noteContent").value="";
+ renderNotes();
+}
+
+function renderNotes(){
+ const notes=JSON.parse(localStorage.getItem("baffourNotes")||"[]");
+ const list=document.getElementById("notesList");
+ list.innerHTML="";
+
+ if(!notes.length){
+  list.textContent="No saved notes yet.";
+  return;
+ }
+
+ notes.forEach(note=>{
+  const div=document.createElement("div");
+  div.className="note";
+
+  const content=document.createElement("div");
+  const heading=document.createElement("strong");
+  heading.textContent=note.title;
+  const paragraph=document.createElement("p");
+  paragraph.textContent=note.content;
+  content.append(heading,paragraph);
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.onclick=()=>deleteNote(note.id);
+
+  div.append(content,del);
+  list.appendChild(div);
+ });
+}
+
+function deleteNote(id){
+ const notes=JSON.parse(localStorage.getItem("baffourNotes")||"[]");
+ localStorage.setItem(
+  "baffourNotes",
+  JSON.stringify(notes.filter(n=>n.id!==id))
+ );
+ renderNotes();
+}
+
+document.getElementById("question").addEventListener("keydown",e=>{
+ if(e.key==="Enter" && !e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
+renderNotes();
+</script>
+
+</body>
+</html>

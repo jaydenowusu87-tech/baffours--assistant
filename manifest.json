@@ -1,0 +1,20 @@
+
+{
+  "name": "Baffour's Assistant",
+  "short_name": "Baffour AI",
+  "description": "Your smart AI study assistant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1022",
+  "theme_color": "#11152b",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
